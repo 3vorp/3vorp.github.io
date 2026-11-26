@@ -114,5 +114,14 @@
 		"langs": ["JavaScript", "HTML", "SCSS"],
 		"frameworks": ["Vue"],
 		"category": "Past Projects"
+	},
+	{
+		"title": "Minesweeper",
+		"description": "Extremely overengineered Minesweeper clone written using the Swing GUI toolkit in Java. Features full game customization and the ability to save game presets.",
+		"href": "https://github.com/3vorp/minesweeper",
+		"image": "https://i.imgur.com/k7ELD9B.png",
+		"langs": ["Java"],
+		"frameworks": ["Swing UI"],
+		"category": "Past Projects"
 	}
 ]
