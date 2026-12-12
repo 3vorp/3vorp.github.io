@@ -51,12 +51,18 @@ export function makeTimer() {
 		 * - Not attached to stop() so that hooks can run in between (name modal)
 		 */
 		addRecord(label?: string) {
+			// no record to add
+			if (lastStart === -1 || lastStop === -1) return;
+
+			// lets you stop and add in one go
 			if (isRunning) this.stop();
+
 			records.push({
 				start: lastStart,
 				stop: lastStop,
 				label,
 			});
+
 			liveTimer = accurateTimer;
 			lastStart = -1;
 			lastStop = -1;
