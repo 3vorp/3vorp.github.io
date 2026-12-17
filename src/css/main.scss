@@ -127,12 +127,13 @@ canvas {
 }
 
 // why is this an issue
-button {
+button,
+input,
+textarea {
 	font-family: inherit;
 }
 
 textarea {
-	font-family: inherit;
 	overflow-wrap: anywhere;
 	resize: vertical;
 }
