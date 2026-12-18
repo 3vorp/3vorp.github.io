@@ -3,18 +3,7 @@
 <div class="container">
 	<div class="all-center">
 		<h1>Timesheet Manager</h1>
-		<!-- text wrapping gets weird on mobile without line height -->
-		<button
-			class="h2 my-2 py-2 px-4 timer-info text-center"
-			style="line-height: 1.5"
-			onclick={switchLiveView}
-		>
-			{#if showCurrent}
-				Time working this session: <code>{fmtInterval(timer.currentLive)}</code>
-			{:else}
-				Total time working: <code>{fmtInterval(timer.totalLive)}</code>
-			{/if}
-		</button>
+		<TimerInfo total={timer.totalLive} current={timer.currentLive} />
 		<button class="btn btn-primary btn-lg my-3" onclick={toggleTime}>
 			{buttonTitle}
 		</button>
@@ -39,59 +28,17 @@
 	</div>
 	{#if timer.hasRecords}
 		{#each Object.entries(recordsByDay) as [title, records] (title)}
-			<div class="card mb-4">
-				<button class="record-header" onclick={() => toggleRecord(title)}>
-					<div class="record-header-title">
-						<span
-							class="btn-icon btn-toggle"
-							title={hiddenRecords[title] ? "Open Records" : "Close Records"}
-						>
-							<Fa icon={hiddenRecords[title] ? faChevronRight : faChevronDown} size="lg" />
-						</span>
-						<h3 class="my-0 ml-n2">
-							<code>{fmtInterval(sumDuration(records), true)}</code>
-							on
-							{title}
-						</h3>
-					</div>
-					<div class="spacer"></div>
-					<p class="record-header-subtitle my-0">
-						{records.length}
-						{records.length === 1 ? "record" : "records"}
-					</p>
-				</button>
-				{#if !hiddenRecords[title]}
-					<hr class="mx-4 my-0" />
-					<ul class="record-container my-0">
-						{#each records as record (record.start)}
-							<li class="record my-1">
-								<h4 class="record-title my-0 ml-n2">
-									<code>{fmtInterval(record.stop - record.start, true)}</code>
-									{#if record.label}{record.label}{:else}<i>Nameless</i>{/if}
-								</h4>
-								<p class="record-subtitle my-0">
-									{fmtDate(record.start)} – {fmtDate(record.stop)}
-								</p>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</div>
+			<RecordGroup {records} {title} />
 		{/each}
 	{:else}
-		<div class="card pa-4">
-			<h3 class="my-0 text-center">
-				<Fa icon={faExclamationCircle} class="mr-2" />
-				No records added yet
-			</h3>
-		</div>
+		<EmptyCard />
 	{/if}
 </div>
 
-<!-- add no matter what -->
 <Modal
 	bind:open={nameDialogOpen}
 	title={`Name Record (${fmtInterval(timer.uncommittedDelta, true)})`}
+	// add no matter what
 	oncancel={addRecord}
 	onconfirm={addRecord}
 >
@@ -130,27 +77,22 @@ import { tick } from "svelte";
 import { beforeNavigate } from "$app/navigation";
 
 import Fa from "svelte-fa";
-import {
-	faArrowUpFromBracket,
-	faChevronDown,
-	faChevronRight,
-	faExclamationCircle,
-	faRotateLeft,
-	faSave,
-} from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpFromBracket, faRotateLeft, faSave } from "@fortawesome/free-solid-svg-icons";
+
+import TimerInfo from "./TimerInfo.svelte";
+import RecordGroup from "./RecordGroup.svelte";
+import EmptyCard from "./EmptyCard.svelte";
 
 import Alert from "#components/Alert.svelte";
 import Modal from "#components/popups/Modal.svelte";
 import { showError, showSuccess } from "#helpers/snackbar.svelte.ts";
-import { makeTimer, sumDuration, type TimeRecord } from "#helpers/timer.svelte.ts";
-import { fmtDate, fmtInterval } from "#helpers/dateTime.ts";
+
+import { makeTimer, type TimeRecord } from "#helpers/timer.svelte.ts";
+import { fmtInterval } from "#helpers/dateTime.ts";
 
 const timer = makeTimer();
 
-const hiddenRecords: Record<string, boolean> = $state({});
-
 let safeToExit = $state(true);
-let showCurrent = $state(false);
 
 // basically all of this state is just for the modals lol
 let confirmDialogOpen = $state(false);
@@ -186,14 +128,6 @@ function addRecord() {
 	timer.addRecord(recordName);
 	// reset
 	recordName = "";
-}
-
-function switchLiveView() {
-	showCurrent = !showCurrent;
-}
-
-function toggleRecord(title: string) {
-	hiddenRecords[title] = !hiddenRecords[title];
 }
 
 async function openImportDialog() {
@@ -247,93 +181,6 @@ beforeNavigate(({ cancel }) => {
 </script>
 
 <style lang="scss">
-@use "#css/variables.scss" as *;
-
-$list-indent: 48px;
-
-.timer-info {
-	background: none;
-	border: none;
-	cursor: pointer;
-	color: $content-light;
-	border-radius: $border-radius;
-	transition: all $transition;
-
-	&:hover {
-		background: rgba($content-dark, 0.2);
-	}
-	&:active {
-		background: rgba($content-dark, 0.5);
-	}
-}
-
-.record-header {
-	// entire header is clickable
-	background: transparent;
-	border: none;
-	cursor: pointer;
-	padding: $padding-container;
-	border-radius: $border-radius;
-
-	display: flex;
-	flex-flow: row wrap;
-	align-items: center;
-	justify-content: space-between;
-	width: 100%;
-
-	transition: all $transition;
-
-	&:hover {
-		background-color: $bg-light;
-	}
-
-	&:active {
-		background-color: $content-dark;
-	}
-}
-
-.record-header-title {
-	display: flex;
-	flex-flow: row nowrap;
-	align-items: center;
-	gap: $padding-container;
-}
-
-.record-header-subtitle {
-	margin-left: $list-indent;
-}
-
-.btn-toggle {
-	// subtract gap for real size
-	width: calc($list-indent - $padding-container);
-}
-
-.record-container {
-	padding: $padding-container $padding-container $padding-container
-		calc($padding-container + $list-indent);
-	display: flex;
-	flex-flow: column nowrap;
-	gap: 8px;
-}
-
-.record {
-	display: flex;
-	flex-flow: column nowrap;
-	gap: 4px;
-}
-
-// not quite title weight but like the next closest thing
-.record-title {
-	color: $content-light;
-	font-weight: $weight-semibold;
-	font-size: $size-title-small;
-}
-
-.record-subtitle,
-.record-header-subtitle {
-	color: $content-mid;
-}
-
 .import-text {
 	font-family: monospace;
 }
