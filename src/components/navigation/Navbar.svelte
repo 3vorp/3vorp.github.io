@@ -18,7 +18,11 @@
 			</div>
 		{/if}
 		<!-- always shown regardless of layout -->
-		<div class={["navbar-item-container", { open }]}>
+		<div
+			class={["navbar-item-container", { open }]}
+			bind:clientHeight={itemContainerHeight}
+			style={`--bound-height: ${itemContainerHeight}px`}
+		>
 			{#each items as { href, title, icon } (title)}
 				<a {href} class={["navigation-link", { "navbar-link": !isMobile }]} onclick={toggleOpen}>
 					<Fa {icon} class="mr-2" />
@@ -39,6 +43,7 @@ const { items }: { items: NavigationItem[] } = $props();
 
 let innerWidth = $state(0);
 let open = $state(false);
+let itemContainerHeight = $state(0);
 
 const icon = $derived(open ? faClose : faBars);
 const isMobile = $derived(innerWidth <= 760);
@@ -52,13 +57,18 @@ function toggleOpen() {
 <style lang="scss">
 @use "#css/variables.scss" as *;
 
+$navbar-height: 64px;
+
 // entire header must be sticky (otherwise the text moves without the background)
 header {
 	position: sticky;
 	top: 0;
 	z-index: 300;
-	background-color: $fg-dark;
 	filter: drop-shadow($drop-shadow);
+}
+
+nav {
+	position: relative;
 }
 
 .navbar-item-container {
@@ -67,7 +77,8 @@ header {
 	justify-content: space-evenly;
 	align-items: center;
 	padding: 0 10%;
-	height: 64px;
+	height: $navbar-height;
+	background-color: $fg-dark;
 }
 
 // smaller than h3, looks a bit nicer at scale
@@ -98,29 +109,36 @@ header {
 @media screen and (max-width: $breakpoint-sm) {
 	// show mobile navbar
 	.mobile-navbar {
+		position: relative;
 		display: flex;
 		flex-flow: row nowrap;
 		justify-content: space-between;
+		background-color: $fg-dark;
 		align-items: center;
-		height: 64px;
+		height: $navbar-height;
 		padding: 0 10%;
+		z-index: 301;
 	}
 
-	// main navbar becomes dropdown
 	.navbar-item-container {
-		display: none;
+		position: absolute;
+		top: calc((-1 * var(--bound-height)) + $navbar-height);
+		width: 100%;
+		transition: all $transition;
+
+		display: flex;
 		flex-flow: column nowrap;
 		justify-content: center;
 		align-items: start;
 
+		border-radius: 0 0 $border-radius $border-radius;
 		padding: 0 10% $padding-container 10%;
-		margin-top: calc(12px - $padding-container);
 		gap: 12px;
 		height: auto;
 	}
 
 	.navbar-item-container.open {
-		display: flex;
+		top: $navbar-height;
 	}
 }
 </style>
