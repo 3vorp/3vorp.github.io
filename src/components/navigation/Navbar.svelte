@@ -4,28 +4,28 @@
 	<nav>
 		{#if isMobile}
 			<div class="mobile-navbar">
-				<a href="/" class="mobile-title navigation-link">Evorp's Website</a>
+				<a href="/" class="navigation-link">
+					<h3 class="my-0">Evorp's Website</h3>
+				</a>
 				<button
-					class="mobile-navbar-toggle navigation-link"
+					class="mobile-navbar-toggle navbar-link"
 					type="button"
-					title={isOpen ? "Close Menu" : "Open Menu"}
+					title={open ? "Close Menu" : "Open Menu"}
 					onclick={toggleOpen}
 				>
 					<Fa {icon} />
 				</button>
 			</div>
 		{/if}
-		<!-- always show if desktop layout -->
-		{#if isOpen || !isMobile}
-			<div class="navbar-item-container">
-				{#each items as { href, title, icon } (title)}
-					<a {href} class="navigation-link navbar-link" onclick={toggleOpen}>
-						<Fa {icon} class="mr-2" />
-						{title}
-					</a>
-				{/each}
-			</div>
-		{/if}
+		<!-- always shown regardless of layout -->
+		<div class={["navbar-item-container", { open }]}>
+			{#each items as { href, title, icon } (title)}
+				<a {href} class={["navigation-link", { "navbar-link": !isMobile }]} onclick={toggleOpen}>
+					<Fa {icon} class="mr-2" />
+					{title}
+				</a>
+			{/each}
+		</div>
 	</nav>
 </header>
 
@@ -38,14 +38,14 @@ import type { NavigationItem } from "./types";
 const { items }: { items: NavigationItem[] } = $props();
 
 let innerWidth = $state(0);
-let isOpen = $state(false);
+let open = $state(false);
 
-const icon = $derived(isOpen ? faClose : faBars);
+const icon = $derived(open ? faClose : faBars);
 const isMobile = $derived(innerWidth <= 760);
 
 function toggleOpen() {
 	if (!isMobile) return;
-	isOpen = !isOpen;
+	open = !open;
 }
 </script>
 
@@ -70,26 +70,22 @@ header {
 	height: 64px;
 }
 
-.mobile-navbar {
-	display: none;
-}
-
-.navbar-link,
-.mobile-title,
-.mobile-navbar-toggle {
+// smaller than h3, looks a bit nicer at scale
+.navbar-link {
 	font-weight: $weight-bold;
 	color: $content-light;
 	font-size: $size-title-small;
+}
+
+// prevents flash of mobile navbar before js loads
+.mobile-navbar {
+	display: none;
 }
 
 .mobile-navbar-toggle {
 	background-color: transparent;
 	border: none;
 	cursor: pointer;
-}
-
-.mobile-title {
-	font-size: $size-title;
 }
 
 @media screen and (max-width: $breakpoint-lg) {
@@ -112,20 +108,19 @@ header {
 
 	// main navbar becomes dropdown
 	.navbar-item-container {
-		display: flex;
+		display: none;
 		flex-flow: column nowrap;
 		justify-content: center;
 		align-items: start;
+
 		padding: 0 10% $padding-container 10%;
+		margin-top: calc(12px - $padding-container);
 		gap: 12px;
 		height: auto;
 	}
 
-	.navbar-link {
-		// now the page title (Evorp's Website) serves as the subtitle
-		font-weight: $weight-semibold;
-		font-size: $size-body;
-		color: $content-mid;
+	.navbar-item-container.open {
+		display: flex;
 	}
 }
 </style>

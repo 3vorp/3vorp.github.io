@@ -192,12 +192,19 @@ a {
 
 // generic class for both navbar and footer
 .navigation-link {
+	font-size: $size-body;
+	color: $content-mid;
+	font-weight: $weight-normal;
+	cursor: pointer;
+}
+
+.navigation-link,
+.navigation-link > * {
 	transition: all $transition;
 	&:hover,
 	&:focus {
 		color: $accent-mid !important;
 		transform: scale(0.95);
-		cursor: pointer;
 	}
 }
 

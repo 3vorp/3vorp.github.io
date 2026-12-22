@@ -12,13 +12,7 @@
 			</a>
 			<div class="footer-socials">
 				{#each socials as { href, alt, icon } (href)}
-					<a
-						{href}
-						target="_blank"
-						rel="noopener noreferrer"
-						title={alt}
-						class="navigation-link footer-link"
-					>
+					<a {href} target="_blank" rel="noopener noreferrer" title={alt} class="navigation-link">
 						<Fa {icon} size="1.25x" />
 					</a>
 				{/each}
@@ -32,7 +26,7 @@
 					<h3 class="my-0 mr-2">{title}</h3>
 					{#each items as { name, href } (href)}
 						<a
-							class="navigation-link footer-link"
+							class="navigation-link"
 							{href}
 							target={isExternal(href) ? "_blank" : ""}
 							rel={isExternal(href) ? "noopener noreferrer" : ""}
@@ -139,11 +133,6 @@ footer {
 	align-items: start;
 	justify-content: start;
 	gap: 0.5rem;
-}
-
-.footer-link {
-	color: $content-mid;
-	font-size: $size-body;
 }
 
 .footer-external-link {
