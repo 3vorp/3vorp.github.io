@@ -4,11 +4,11 @@
 	<nav>
 		{#if isMobile}
 			<div class="mobile-navbar">
-				<a href="/" class="navigation-link">
+				<a href="/">
 					<h3 class="my-0">Evorp's Website</h3>
 				</a>
 				<button
-					class="mobile-navbar-toggle navbar-link"
+					class="mobile-navbar-toggle h3"
 					type="button"
 					title={open ? "Close Menu" : "Open Menu"}
 					onclick={toggleOpen}
@@ -21,10 +21,15 @@
 		<div
 			class={["navbar-item-container", { open }]}
 			bind:clientHeight={itemContainerHeight}
-			style={`--bound-height: ${itemContainerHeight}px`}
+			style={`--bound-height: ${boundHeight}px`}
 		>
 			{#each items as { href, title, icon } (title)}
-				<a {href} class={["navigation-link", { "navbar-link": !isMobile }]} onclick={toggleOpen}>
+				<a
+					{href}
+					class={["navigation-link", { "navbar-link": !isMobile }]}
+					tabindex={open ? 0 : -1}
+					onclick={toggleOpen}
+				>
 					<Fa {icon} class="mr-2" />
 					{title}
 				</a>
@@ -39,14 +44,18 @@ import { faBars, faClose } from "@fortawesome/free-solid-svg-icons";
 
 import type { NavigationItem } from "./types";
 
+// start container hidden way above the page to prevent the navbar flashing closed on mobile
+const HIDDEN_HEIGHT = 9999;
+
 const { items }: { items: NavigationItem[] } = $props();
 
 let innerWidth = $state(0);
 let open = $state(false);
-let itemContainerHeight = $state(0);
+let itemContainerHeight = $state(HIDDEN_HEIGHT);
 
-const icon = $derived(open ? faClose : faBars);
 const isMobile = $derived(innerWidth <= 760);
+const boundHeight = $derived(isMobile ? itemContainerHeight : HIDDEN_HEIGHT);
+const icon = $derived(open ? faClose : faBars);
 
 function toggleOpen() {
 	if (!isMobile) return;
