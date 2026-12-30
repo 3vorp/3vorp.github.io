@@ -19,7 +19,7 @@
 		"gh-pages": "^6.3.0",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
-		"typescript-eslint": "^8.77.0"
+		"typescript-eslint": "^8.79.0"
 	},
 	"dependencies": {
 		"@fortawesome/free-brands-svg-icons": "^7.3.1",
@@ -32,10 +32,10 @@
 		"jszip": "^3.10.2",
 		"pngjs": "^7.0.0",
 		"sass": "^1.109.0",
-		"svelte": "^5.63.0",
+		"svelte": "^5.63.1",
 		"svelte-fa": "^4.0.4",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.5"
+		"vite": "^8.4.6"
 	},
 	"imports": {
 		"#components/*": "./src/components/*",
