@@ -9,18 +9,18 @@
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
-	<meta property="og:image" content={banner} />
+	<meta property="og:image" content={image} />
 
 	<!-- Twitter Meta Tags -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta property="twitter:description" content={description} />
-	<meta property="twitter:image" content={banner} />
+	<meta property="twitter:image" content={image} />
 </svelte:head>
 
 <script lang="ts">
 import { page } from "$app/state";
+import metaTags from "#data/meta.json";
 
-const baseTitle = "Evorp's Website";
 const pageTitle = $derived.by<string | null>(() => {
 	// custom page title, always use that
 	if (page.data.title) return page.data.title;
@@ -40,9 +40,8 @@ const pageTitle = $derived.by<string | null>(() => {
 		.join(" ");
 });
 
-const title = $derived(pageTitle ? `${pageTitle} • ${baseTitle}` : baseTitle);
-const description = "idk at this point either";
-const banner =
-	"https://raw.githubusercontent.com/3vorp/3vorp.github.io/main/static/banner/embed.jpg";
-const color = "#a3bec7";
+const title = $derived(pageTitle ? `${pageTitle} • ${metaTags.title}` : metaTags.title);
+const description = $derived(page.data.description || metaTags.description);
+const image = $derived(page.data.image || metaTags.image);
+const color = metaTags.theme_color;
 </script>
