@@ -1,14 +1,14 @@
-<div class={["snackbar", type]}>
+<div class={["snackbar", snackbar.type]}>
 	<h3 class="title my-0">
 		<Fa {icon} class="mr-2" />
-		{title}
+		{snackbar.title}
 		<div class="spacer"></div>
 		<button class="btn-icon" title="Close Snackbar" onclick={ondestroy}>
 			<Fa icon={faClose} size="lg" />
 		</button>
 	</h3>
-	{#if description}
-		<p class="description my-1">{description}</p>
+	{#if snackbar.description}
+		<p class="description my-1">{snackbar.description}</p>
 	{/if}
 </div>
 
@@ -23,19 +23,12 @@ import type { Snackbar } from "#helpers/snackbar.svelte.ts";
 
 const DEFAULT_DELAY_MS = 3000;
 
-const {
-	title,
-	description,
-	type,
-	delay,
-	ondestroy = () => {},
-}: Snackbar & { ondestroy: () => void } = $props();
-
-const icon = $derived(type === "success" ? faCircleCheck : faCircleXmark);
+const { snackbar, ondestroy = () => {} }: { snackbar: Snackbar; ondestroy: () => void } = $props();
+const icon = $derived(snackbar.type === "success" ? faCircleCheck : faCircleXmark);
 
 onMount(() => {
 	// have to use x button to cancel with persistent snackbars
-	if (delay !== -1) setTimeout(ondestroy, delay || DEFAULT_DELAY_MS);
+	if (snackbar.delay !== -1) setTimeout(ondestroy, snackbar.delay || DEFAULT_DELAY_MS);
 });
 </script>
 
